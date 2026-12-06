@@ -3,178 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f1b2e">
-<title>36 題 · 加深彼此的問答遊戲</title>
+<meta name="theme-color" content="#3b2a6e">
+<title>靈魂拷問抽題器</title>
+<!-- 字型：辰宇落雁體 2.0 Thin（Wang, Li-Yu & Liu, Wei-Chen），OFL 1.1 授權。
+     此處為只含本頁用字的子集，依 OFL 規定已更名為 "Dusk Handwriting"，授權全文見 FONT-LICENSE.txt。 -->
 <style>
-  :root {
-    --bg1: #1f1b2e;
-    --bg2: #3a2a4d;
-    --card: #fffaf3;
-    --ink: #2b2433;
-    --muted: #8a7f94;
-    --accent: #e9825b;
-    --accent-d: #d2683f;
-    --s1: #4fa3a5;
-    --s2: #e0a23a;
-    --s3: #d65a7a;
-    --stage: var(--s1);
+  @font-face {
+    font-family: "Dusk Handwriting";
+    src: url("dusk-handwriting.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
   }
-  body[data-stage="1"] { --stage: var(--s1); }
-  body[data-stage="2"] { --stage: var(--s2); }
-  body[data-stage="3"] { --stage: var(--s3); }
+
+  /* 天空顏色與太陽/月亮的顏色，可以平滑過渡 */
+  @property --c1  { syntax: "<color>"; inherits: true; initial-value: #3b2a6e; }
+  @property --c2  { syntax: "<color>"; inherits: true; initial-value: #a2456b; }
+  @property --c3  { syntax: "<color>"; inherits: true; initial-value: #f08a5c; }
+  @property --c4  { syntax: "<color>"; inherits: true; initial-value: #ffc27a; }
+  @property --orb { syntax: "<color>"; inherits: true; initial-value: #ffb766; }
+
+  :root {
+    --ink: #fff1dc;
+    --gold: #ffd08a;
+    --plum: #3a2150;
+    --hand: "Dusk Handwriting", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", "Noto Serif TC", serif;
+  }
+
+  /* 第一階段：晚霞 → 第二階段：暮色 → 第三階段：星夜 */
+  body {
+    --c1: #3b2a6e; --c2: #9a416b; --c3: #e47a58; --c4: #f09a62;
+    --orb: #ffae5c; --orb-x: 50%; --orb-y: 98%; --orb-size: 92vmin; --stars: 0;
+  }
+  body[data-stage="2"] {
+    --c1: #211a4d; --c2: #5d2f7c; --c3: #c4527a; --c4: #f2906e;
+    --orb: #ff9a86; --orb-x: 50%; --orb-y: 112%; --orb-size: 80vmin; --stars: .45;
+  }
+  body[data-stage="3"] {
+    --c1: #0d0f2b; --c2: #1d1f50; --c3: #373272; --c4: #5f4a8c;
+    --orb: #fff0cf; --orb-x: 80%; --orb-y: 23%; --orb-size: 110px; --stars: 1;
+  }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; min-height: 100%; }
+  html, body { margin: 0; height: 100%; }
   body {
     min-height: 100vh;
     min-height: 100dvh;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
-    color: #f5eefb;
-    background: radial-gradient(120% 90% at 50% 0%, var(--bg2), var(--bg1) 70%) fixed;
-    display: flex;
-    justify-content: center;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-             max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  }
-  .app {
-    width: 100%;
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  header { text-align: center; padding-top: 4px; }
-  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .08em; font-weight: 700; }
-  header p { margin: 6px 0 0; font-size: .85rem; color: #c9bdd6; }
-
-  /* progress */
-  .stages { display: flex; gap: 8px; }
-  .stage-pill {
-    flex: 1;
-    padding: 8px 6px 9px;
-    border-radius: 12px;
-    background: rgba(255,255,255,.07);
-    text-align: center;
-    font-size: .78rem;
-    color: #b9aec7;
-    transition: background .3s, color .3s;
-  }
-  .stage-pill b { display: block; font-size: .85rem; margin-bottom: 5px; font-weight: 600; }
-  .stage-pill .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
-  .stage-pill .bar i { display: block; height: 100%; width: 0; background: currentColor; transition: width .4s; }
-  .stage-pill.active { background: rgba(255,255,255,.16); color: #fff; }
-  .stage-pill[data-s="1"].active .bar i, .stage-pill[data-s="1"].done .bar i { background: var(--s1); }
-  .stage-pill[data-s="2"].active .bar i, .stage-pill[data-s="2"].done .bar i { background: var(--s2); }
-  .stage-pill[data-s="3"].active .bar i, .stage-pill[data-s="3"].done .bar i { background: var(--s3); }
-  .stage-pill.done { color: #e6dcef; }
-
-  /* card */
-  .card {
-    position: relative;
-    background: var(--card);
     color: var(--ink);
-    border-radius: 24px;
-    padding: 28px 24px 30px;
-    min-height: 280px;
+    font-family: var(--hand);
+    background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 52%, var(--c3) 84%, var(--c4) 100%) fixed;
+    transition: --c1 1.6s ease, --c2 1.6s ease, --c3 1.6s ease, --c4 1.6s ease, --orb 1.6s ease;
+    overflow-x: hidden;
+  }
+
+  /* 太陽 → 夕陽 → 月亮 */
+  .orb {
+    position: fixed;
+    left: var(--orb-x); top: var(--orb-y);
+    width: var(--orb-size); height: var(--orb-size);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--orb) 0 36%, color-mix(in srgb, var(--orb) 35%, transparent) 46%, transparent 70%);
+    pointer-events: none;
+    transition: left 1.6s ease, top 1.6s ease, width 1.6s ease, height 1.6s ease;
+    z-index: 0;
+  }
+
+  /* 星星 */
+  .stars, .stars::after {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-repeat: no-repeat;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 9%,  #fff, transparent),
+      radial-gradient(1.2px 1.2px at 28% 22%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 46% 7%,  #fff, transparent),
+      radial-gradient(1.2px 1.2px at 63% 18%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 6%,  #fff, transparent),
+      radial-gradient(1.2px 1.2px at 7% 38%,  #fff, transparent),
+      radial-gradient(1.4px 1.4px at 93% 34%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 20% 60%, #fff, transparent),
+      radial-gradient(1.4px 1.4px at 80% 58%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 38% 74%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 70% 80%, #fff, transparent);
+  }
+  .stars { opacity: var(--stars); transition: opacity 1.6s ease; }
+  .stars::after {
+    content: "";
+    background-image:
+      radial-gradient(2px 2px at 18% 14%, #ffe9b8, transparent),
+      radial-gradient(2px 2px at 55% 30%, #fff, transparent),
+      radial-gradient(2px 2px at 84% 22%, #ffe9b8, transparent),
+      radial-gradient(2px 2px at 10% 70%, #fff, transparent),
+      radial-gradient(2px 2px at 60% 66%, #ffe9b8, transparent);
+    animation: twinkle 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 600px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
+    padding: max(44px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right))
+             max(30px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
+  }
+
+  /* 標題：琥珀金色、字距寬鬆，下方有一條細分隔線，和奶油白的題目區隔開來 */
+  h1 {
+    margin: 0;
+    text-align: center;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 8.8vw, 2.9rem);
+    letter-spacing: .2em;
+    text-indent: .2em;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 190, 110, .35), 0 2px 12px rgba(30, 10, 50, .45);
+  }
+  h1.en {
+    font-size: clamp(1.7rem, 7.6vw, 2.4rem);
+    letter-spacing: .08em;
+    text-indent: .08em;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    box-shadow: 0 18px 40px rgba(0,0,0,.35);
-    overflow: hidden;
+    gap: 12px;
+    margin: 14px auto 0;
+    width: 150px;
+    color: var(--gold);
+    opacity: .75;
   }
-  .card::before {
+  .divider::before, .divider::after {
     content: "";
-    position: absolute; left: 0; right: 0; top: 0; height: 8px;
-    background: var(--stage);
-    transition: background .4s;
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, currentColor);
   }
-  .tag {
-    align-self: flex-start;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    color: #fff;
-    background: var(--stage);
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 18px;
-    transition: background .4s;
+  .divider::after { transform: scaleX(-1); }
+  .divider i {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 0;
+    min-height: 0;
+    overflow-y: auto;
   }
   .question {
     margin: 0;
-    font-size: 1.4rem;
-    line-height: 1.65;
-    font-weight: 600;
-    word-break: break-word;
-  }
-  .placeholder { color: var(--muted); font-size: 1.05rem; font-weight: 400; line-height: 1.8; }
-  .card.pop .tag, .card.pop .question { animation: pop .45s cubic-bezier(.2,.8,.3,1); }
-  @keyframes pop {
-    from { opacity: 0; transform: translateY(14px) scale(.98); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  .banner {
-    display: none;
-    text-align: center;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: rgba(255,255,255,.12);
-    font-size: .92rem;
+    width: 100%;
+    font-size: clamp(2.55rem, 10.8vw, 3.6rem);
     line-height: 1.6;
+    text-align: center;
+    text-wrap: balance;
+    word-break: break-word;
+    text-shadow: 0 2px 18px rgba(30, 10, 50, .5);
   }
-  .banner.show { display: block; animation: pop .45s ease; }
+  .question.en { font-size: clamp(2.2rem, 9.3vw, 3.1rem); line-height: 1.4; letter-spacing: .02em; }
+  .question.idle { opacity: .8; }
+  .question.in { animation: glow-in .9s cubic-bezier(.2,.8,.3,1); }
+  @keyframes glow-in {
+    from { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+    to   { opacity: 1; transform: none; filter: none; }
+  }
 
-  /* button */
-  .draw {
+  #draw {
     appearance: none;
     border: 0;
     width: 100%;
-    padding: 18px 20px;
+    min-height: 62px;
+    padding: 14px 24px;
+    font: inherit;
+    font-size: 1.7rem;
+    letter-spacing: .14em;
+    color: var(--plum);
+    background: var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 0 0 6px rgba(255, 241, 220, .16), 0 10px 30px rgba(20, 8, 40, .35);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform .12s, box-shadow .12s;
+  }
+  #draw:active { transform: scale(.97); box-shadow: 0 0 0 3px rgba(255, 241, 220, .22), 0 4px 14px rgba(20, 8, 40, .35); }
+  #draw:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+
+  /* 語言切換：只留一顆，顯示「要切換成哪一種語言」 */
+  .lang { display: flex; justify-content: center; margin-top: 14px; }
+  #langBtn {
+    appearance: none;
+    background: none;
+    border: 0;
+    min-height: 44px;
+    padding: 6px 18px;
     font: inherit;
     font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    color: #fff;
-    background: linear-gradient(180deg, var(--accent), var(--accent-d));
-    border-radius: 18px;
-    box-shadow: 0 8px 0 #a64d2a, 0 14px 24px rgba(0,0,0,.3);
+    letter-spacing: .06em;
+    color: var(--ink);
     cursor: pointer;
-    transition: transform .08s, box-shadow .08s, filter .2s;
     touch-action: manipulation;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+    text-shadow: 0 0 6px rgba(58, 33, 80, .75), 0 0 14px rgba(58, 33, 80, .5);
   }
-  .draw:active { transform: translateY(5px); box-shadow: 0 3px 0 #a64d2a, 0 6px 12px rgba(0,0,0,.3); }
-  .draw:focus-visible, .link:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .draw.finished { background: linear-gradient(180deg, #7d6f8c, #655873); box-shadow: 0 8px 0 #473d52, 0 14px 24px rgba(0,0,0,.3); }
+  #langBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
-  .meta { text-align: center; font-size: .85rem; color: #c9bdd6; }
-
-  /* history */
-  details {
-    background: rgba(255,255,255,.07);
-    border-radius: 16px;
-    padding: 4px 16px;
-  }
-  summary { cursor: pointer; padding: 12px 0; font-size: .92rem; color: #e6dcef; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "▾"; float: right; transition: transform .2s; }
-  details[open] summary::after { transform: rotate(180deg); }
-  ol.history { list-style: none; margin: 0; padding: 0 0 10px; display: flex; flex-direction: column; gap: 10px; }
-  ol.history li { display: flex; gap: 10px; font-size: .9rem; line-height: 1.55; color: #e9e1f1; }
-  ol.history .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: .55em; }
-  ol.history .empty { color: #a99dba; }
-  ol.history small { color: #a99dba; }
-
-  footer { text-align: center; }
-  .link {
-    appearance: none; background: none; border: 0; font: inherit;
-    font-size: .8rem; color: #a99dba; text-decoration: underline; cursor: pointer; padding: 8px;
-  }
-
-  @media (min-width: 560px) {
-    .question { font-size: 1.55rem; }
-    .card { min-height: 320px; padding: 36px 34px 38px; }
+  @media (max-height: 640px) {
+    .app { padding-top: max(26px, env(safe-area-inset-top)); }
+    .stage { padding: 18px 0; }
+    #draw { min-height: 56px; }
+    .lang { margin-top: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -182,93 +237,198 @@
 </style>
 </head>
 <body data-stage="1">
+<div class="orb" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div>
 <main class="app">
   <header>
-    <h1>36 題 · 更靠近彼此</h1>
-    <p>輪流抽題，認真回答，也專心聆聽。</p>
+    <h1 id="title">靈魂拷問抽題器</h1>
+    <div class="divider" aria-hidden="true"><i></i></div>
   </header>
-
-  <nav class="stages" id="stages" aria-label="階段進度"></nav>
-
-  <section class="card" id="card" aria-live="polite">
-    <div class="tag" id="tag" hidden></div>
-    <p class="question placeholder" id="question">準備好了嗎？<br>按下按鈕，抽出第一道題目。<br>每道題都請雙方輪流回答。</p>
+  <section class="stage" aria-live="polite">
+    <p class="question idle" id="question">準備好了嗎？</p>
   </section>
-
-  <div class="banner" id="banner" role="status"></div>
-
-  <button class="draw" id="draw" type="button">抽一題</button>
-  <div class="meta" id="meta"></div>
-
-  <details id="histBox">
-    <summary>已抽過的題目（<span id="histCount">0</span>）</summary>
-    <ol class="history" id="history"></ol>
-  </details>
-
-  <footer><button class="link" id="reset" type="button">重新開始</button></footer>
+  <button id="draw" type="button">翻開第一題</button>
+  <div class="lang">
+    <button id="langBtn" type="button" lang="en">Switch to English</button>
+  </div>
 </main>
 
 <script>
 (function () {
   "use strict";
 
-  var STAGES = [
-    { name: "第一階段", questions: [
-      "如果你可以選擇任何人來當你的晚餐嘉賓，你會選擇誰？",
-      "你希望自己出名嗎？希望自己以什麼方式出名？",
-      "在打電話之前，你是否曾經預演過自己要說什麼？為什麼？",
-      "對於你來說，一個「完美」的一天必須具備什麼元素？",
-      "你上一次唱歌給自己聽是什麼時候？上一次唱給別人聽呢？",
-      "如果你能夠活到九十歲，而你能選擇保有三十歲的身體或三十歲的心靈活力，你會選擇保有哪個？",
-      "你對於自己將如何死去，是否曾有過神秘的預感？",
-      "說出三個你和你對面這位先生/女士的共同點",
-      "在人生中，你最感激的事情是什麼？",
-      "如果你能改變你成長過程中的任何一件事，你會想改變什麼？",
-      "花四分鐘時間告訴對面這位夥伴你的人生故事，越詳細越好。",
-      "如果你明天一早醒來，你可以增加一個技能或能力，你希望是什麼？"
-    ]},
-    { name: "第二階段", questions: [
-      "如果有一個水晶球可以告訴你關於你的所有事、你的人生或你的未來，你最想知道什麼是？",
-      "有沒有什麼事情是你夢寐以求想做的？為何你沒有做這件事？",
-      "你人生最大的成就是什麼？",
-      "在友情中，你最重視的事情是什麼？",
-      "你人生中最珍惜的是哪一段回憶？",
-      "你人生中最糟糕的是哪一段回憶？",
-      "如果你知道一年後你會死掉，你會想改變現在你的生活方式嗎？為什麼？",
-      "友情對於你的意義是什麼？",
-      "愛情以及喜歡在你人生中扮演著什麼樣的角色？",
-      "輪流分享你面前的夥伴五個正向特質",
-      "你們的家庭關係如何？你會覺得自己比其他家庭的孩子更幸福嗎？",
-      "你覺得自己與媽媽的關係如何？"
-    ]},
-    { name: "第三階段", questions: [
-      "造三個以「我們」開頭的句子。例如「我們都在這個房間裡感到⋯⋯」",
-      "完成以下這個句子：「我希望有人能與我共享⋯⋯」",
-      "若你將和你面前的夥伴成為親密的朋友，請跟他分享身為親密朋友該知道的事",
-      "誠實的告訴你面前的夥伴，你喜歡他的地方。（誠實到你覺得甚至不可能跟初次見面的人說這些話）",
-      "和夥伴分享你人生中最尷尬的片刻",
-      "你上一次在別人面前哭泣是什麼時候？還是你通常自己一個人哭泣？",
-      "告訴你的夥伴，你已經開始喜歡他的某些特質。",
-      "對於你而言，哪些事情開不得玩笑？",
-      "如果你今晚就會死去，死去前沒有機會再與任何人溝通，你會最後悔沒和誰說什麼話？為什麼這些話你不及早跟他說？",
-      "你的房子著火了，裡頭有所有你愛的東西，你只有幾分鐘的時間可以救出一個東西，你會選擇救什麼？",
-      "家族裡的所有成員哪個人死去，你會最傷心？為什麼？",
-      "分享一個你的私人困擾，並請你的夥伴給你一些建議。接著問問他對於你的私人困擾的看法。"
-    ]}
+  /* 題目出自 Arthur Aron 等人的 36 questions；每題都有中英文對照。 */
+  var STAGES =
+[
+    [
+      {
+        "zh": "如果可以從全世界挑選任何人，你想邀請誰來共進晚餐？",
+        "en": "Given the choice of anyone in the world, whom would you want as a dinner guest?"
+      },
+      {
+        "zh": "你想成名嗎？想以什麼方式成名？",
+        "en": "Would you like to be famous? In what way?"
+      },
+      {
+        "zh": "打電話之前，你會不會先在心裡演練要說什麼？為什麼？",
+        "en": "Before making a telephone call, do you ever rehearse what you are going to say? Why?"
+      },
+      {
+        "zh": "對你來說，怎樣才算是「完美」的一天？",
+        "en": "What would constitute a “perfect” day for you?"
+      },
+      {
+        "zh": "你上一次自己唱歌是什麼時候？上一次唱給別人聽呢？",
+        "en": "When did you last sing to yourself? To someone else?"
+      },
+      {
+        "zh": "假如你能活到九十歲，而且在人生最後的六十年裡，可以選擇保有三十歲的心智或三十歲的身體，你會選哪一個？",
+        "en": "If you were able to live to the age of 90 and retain either the mind or body of a 30-year-old for the last 60 years of your life, which would you want?"
+      },
+      {
+        "zh": "關於自己會怎麼死去，你心裡是否有個隱約的預感？",
+        "en": "Do you have a secret hunch about how you will die?"
+      },
+      {
+        "zh": "說出三件你和對方看起來都有的共同點。",
+        "en": "Name three things you and your partner appear to have in common."
+      },
+      {
+        "zh": "在你的人生中，最讓你心懷感激的是什麼？",
+        "en": "For what in your life do you feel most grateful?"
+      },
+      {
+        "zh": "如果可以改變自己被教養長大的方式，你會想改變什麼？",
+        "en": "If you could change anything about the way you were raised, what would it be?"
+      },
+      {
+        "zh": "花四分鐘，盡可能詳細地向對方訴說你的人生故事。",
+        "en": "Take four minutes and tell your partner your life story in as much detail as possible."
+      },
+      {
+        "zh": "如果明天一覺醒來，你能多擁有一項特質或能力，你希望是什麼？",
+        "en": "If you could wake up tomorrow having gained any one quality or ability, what would it be?"
+      }
+    ],
+    [
+      {
+        "zh": "如果有顆水晶球能告訴你關於自己、你的人生、未來或任何事的真相，你會想知道什麼？",
+        "en": "If a crystal ball could tell you the truth about yourself, your life, the future or anything else, what would you want to know?"
+      },
+      {
+        "zh": "有沒有什麼事是你夢想了很久的？為什麼還沒去做？",
+        "en": "Is there something that you’ve dreamed of doing for a long time? Why haven’t you done it?"
+      },
+      {
+        "zh": "你人生中最大的成就是什麼？",
+        "en": "What is the greatest accomplishment of your life?"
+      },
+      {
+        "zh": "在友情裡，你最看重什麼？",
+        "en": "What do you value most in a friendship?"
+      },
+      {
+        "zh": "你最珍惜的回憶是什麼？",
+        "en": "What is your most treasured memory?"
+      },
+      {
+        "zh": "你最糟糕、最難受的回憶是什麼？",
+        "en": "What is your most terrible memory?"
+      },
+      {
+        "zh": "如果你知道自己一年後會突然離世，你會改變現在的生活方式嗎？為什麼？",
+        "en": "If you knew that in one year you would die suddenly, would you change anything about the way you are now living? Why?"
+      },
+      {
+        "zh": "友情對你來說意味著什麼？",
+        "en": "What does friendship mean to you?"
+      },
+      {
+        "zh": "愛與情感在你的生命中扮演什麼樣的角色？",
+        "en": "What roles do love and affection play in your life?"
+      },
+      {
+        "zh": "輪流說出你覺得對方身上有哪些正面的特質，一共說五個。",
+        "en": "Alternate sharing something you consider a positive characteristic of your partner. Share a total of five items."
+      },
+      {
+        "zh": "你的家人之間有多親近、多溫暖？你覺得自己的童年比大多數人都更快樂嗎？",
+        "en": "How close and warm is your family? Do you feel your childhood was happier than most other people’s?"
+      },
+      {
+        "zh": "你怎麼看待自己和母親的關係？",
+        "en": "How do you feel about your relationship with your mother?"
+      }
+    ],
+    [
+      {
+        "zh": "兩個人各說出三句真實的「我們」句子。例如：「我們兩個都在這個房間裡，感覺到……」",
+        "en": "Make three true “we” statements each. For instance, “We are both in this room feeling ...”"
+      },
+      {
+        "zh": "請完成這個句子：「我希望有個人可以和我分享……」",
+        "en": "Complete this sentence: “I wish I had someone with whom I could share ...”"
+      },
+      {
+        "zh": "如果你們要成為親近的朋友，請分享你覺得對方需要了解你的哪些事。",
+        "en": "If you were going to become a close friend with your partner, please share what would be important for him or her to know."
+      },
+      {
+        "zh": "告訴對方你喜歡他哪些地方；這一次請非常坦白，說出那些你通常不會對剛認識的人說的話。",
+        "en": "Tell your partner what you like about them; be very honest this time, saying things that you might not say to someone you’ve just met."
+      },
+      {
+        "zh": "和對方分享一個你人生中令你尷尬的時刻。",
+        "en": "Share with your partner an embarrassing moment in your life."
+      },
+      {
+        "zh": "你上一次在別人面前哭是什麼時候？自己一個人哭呢？",
+        "en": "When did you last cry in front of another person? By yourself?"
+      },
+      {
+        "zh": "告訴對方，你已經喜歡上他的哪一點。",
+        "en": "Tell your partner something that you like about them already."
+      },
+      {
+        "zh": "有什麼事情，是嚴肅到不能拿來開玩笑的？",
+        "en": "What, if anything, is too serious to be joked about?"
+      },
+      {
+        "zh": "如果你今晚就會離世，而且沒有機會再和任何人聯絡，你最後悔沒有對誰說什麼？為什麼直到現在還沒說？",
+        "en": "If you were to die this evening with no opportunity to communicate with anyone, what would you most regret not having told someone? Why haven’t you told them yet?"
+      },
+      {
+        "zh": "你的房子著火了，裡面有你擁有的一切。救出你所愛的人和寵物之後，你還有時間能安全地再衝進去搶救一樣東西。你會救什麼？為什麼？",
+        "en": "Your house, containing everything you own, catches fire. After saving your loved ones and pets, you have time to safely make a final dash to save any one item. What would it be? Why?"
+      },
+      {
+        "zh": "在你所有的家人中，誰的離世會讓你最難以承受？為什麼？",
+        "en": "Of all the people in your family, whose death would you find most disturbing? Why?"
+      },
+      {
+        "zh": "分享一個你個人的困擾，並請對方說說，如果是他，會怎麼面對。接著也請對方回頭告訴你，他覺得你對這個困擾有著什麼樣的感受。",
+        "en": "Share a personal problem and ask your partner’s advice on how he or she might handle it. Also, ask your partner to reflect back to you how you seem to be feeling about the problem you have chosen."
+      }
+    ]
   ];
 
-  var STORE_KEY = "qna36.v1";
-  var SIGNATURE = STAGES.map(function (s) { return s.questions.length; }).join(",");
-  var COLORS = ["#4fa3a5", "#e0a23a", "#d65a7a"];
-
-  var $ = function (id) { return document.getElementById(id); };
-  var el = {
-    stages: $("stages"), card: $("card"), tag: $("tag"), question: $("question"),
-    banner: $("banner"), draw: $("draw"), meta: $("meta"),
-    histBox: $("histBox"), histCount: $("histCount"), history: $("history"), reset: $("reset")
+  var UI = {
+    zh: { title: "靈魂拷問抽題器", idle: "準備好了嗎？", first: "翻開第一題", next: "下一題", again: "再玩一輪",
+          toggle: "Switch to English", toggleLang: "en", htmlLang: "zh-Hant" },
+    en: { title: "Soul-Searching Questions", idle: "Ready?", first: "First question", next: "Next question", again: "Play again",
+          toggle: "切換成中文", toggleLang: "zh-Hant", htmlLang: "en" }
   };
 
-  /* ---------- random ---------- */
+  var STORE_KEY = "qna36.v3";
+  var LANG_KEY = "qna36.lang";
+  var SIGNATURE = STAGES.map(function (s) { return s.length; }).join(",");
+
+  var qEl = document.getElementById("question");
+  var btn = document.getElementById("draw");
+  var langBtn = document.getElementById("langBtn");
+  var titleEl = document.getElementById("title");
+  var stageEl = document.querySelector(".stage");
+
   function randInt(n) {
     if (window.crypto && crypto.getRandomValues) {
       var limit = Math.floor(0x100000000 / n) * n, buf = new Uint32Array(1);
@@ -277,160 +437,90 @@
     }
     return Math.floor(Math.random() * n);
   }
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = randInt(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = randInt(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
     }
-    return arr;
+    return a;
   }
 
-  /* ---------- state ----------
-     queue: 依階段順序排好，每個階段內部洗牌，所以一定會先用完第一階段才進第二階段。
-     cursor: 已抽出的題數。 */
-  var state;
-
+  /* queue 依階段順序排好、每階段內部洗牌：一定先用完第一階段才會進第二階段，以此類推。 */
   function newState() {
     var queue = [];
-    STAGES.forEach(function (stage, s) {
-      var idx = stage.questions.map(function (_, i) { return i; });
-      shuffle(idx).forEach(function (q) { queue.push([s, q]); });
+    STAGES.forEach(function (qs, s) {
+      shuffle(qs.map(function (_, i) { return i; })).forEach(function (q) { queue.push([s, q]); });
     });
     return { sig: SIGNATURE, queue: queue, cursor: 0 };
   }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (s && s.sig === SIGNATURE && Array.isArray(s.queue) && typeof s.cursor === "number" &&
-          s.cursor >= 0 && s.cursor <= s.queue.length) return s;
+      if (s && s.sig === SIGNATURE && Array.isArray(s.queue) && s.cursor >= 0 && s.cursor <= s.queue.length) return s;
     } catch (e) {}
     return newState();
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  }
+  function loadLang() {
+    try { var l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "zh") return l; } catch (e) {}
+    return "zh";
   }
 
-  /* ---------- render ---------- */
-  function stageProgress() {
-    return STAGES.map(function (stage, s) {
-      var drawn = 0;
-      for (var i = 0; i < state.cursor; i++) if (state.queue[i][0] === s) drawn++;
-      return { drawn: drawn, total: stage.questions.length };
-    });
-  }
+  var state = load();
+  var lang = loadLang();
 
-  function renderStages(currentStage) {
-    var prog = stageProgress();
-    el.stages.innerHTML = "";
-    prog.forEach(function (p, s) {
-      var d = document.createElement("div");
-      d.className = "stage-pill" + (s === currentStage ? " active" : "") + (p.drawn === p.total ? " done" : "");
-      d.setAttribute("data-s", s + 1);
-      d.innerHTML = "<b>" + STAGES[s].name + "</b>" +
-        "<div class='bar'><i style='width:" + (p.drawn / p.total * 100) + "%'></i></div>" +
-        "<div style='margin-top:5px'>" + p.drawn + " / " + p.total + "</div>";
-      el.stages.appendChild(d);
-    });
-  }
-
-  function renderHistory() {
-    el.history.innerHTML = "";
-    el.histCount.textContent = state.cursor;
-    if (!state.cursor) {
-      var li = document.createElement("li");
-      li.className = "empty";
-      li.textContent = "還沒有抽過題目。";
-      el.history.appendChild(li);
-      return;
-    }
-    for (var i = state.cursor - 1; i >= 0; i--) {
-      var s = state.queue[i][0], q = state.queue[i][1];
-      var li2 = document.createElement("li");
-      var dot = document.createElement("span");
-      dot.className = "dot"; dot.style.background = COLORS[s];
-      var txt = document.createElement("span");
-      var small = document.createElement("small");
-      small.textContent = STAGES[s].name + "　";
-      txt.appendChild(small);
-      txt.appendChild(document.createTextNode(STAGES[s].questions[q]));
-      li2.appendChild(dot); li2.appendChild(txt);
-      el.history.appendChild(li2);
-    }
-  }
-
-  function render(animate, bannerText) {
-    var total = state.queue.length;
-    var finished = state.cursor >= total;
-    var current = state.cursor > 0 ? state.queue[state.cursor - 1] : null;
-    var stageIdx = current ? current[0] : 0;
-    document.body.setAttribute("data-stage", stageIdx + 1);
-
-    if (current) {
-      el.tag.hidden = false;
-      el.tag.textContent = STAGES[stageIdx].name + " · 第 " + (stageProgress()[stageIdx].drawn) + " 題";
-      el.question.className = "question";
-      el.question.textContent = STAGES[stageIdx].questions[current[1]];
+  function render(animate) {
+    var ui = UI[lang];
+    var cur = state.cursor > 0 ? state.queue[state.cursor - 1] : null;
+    document.body.setAttribute("data-stage", cur ? cur[0] + 1 : 1);
+    qEl.setAttribute("lang", ui.htmlLang);
+    if (cur) {
+      qEl.className = "question" + (lang === "en" ? " en" : "");
+      qEl.textContent = STAGES[cur[0]][cur[1]][lang];
     } else {
-      el.tag.hidden = true;
-      el.question.className = "question placeholder";
-      el.question.innerHTML = "準備好了嗎？<br>按下按鈕，抽出第一道題目。<br>每道題都請雙方輪流回答。";
+      qEl.className = "question idle" + (lang === "en" ? " en" : "");
+      qEl.textContent = ui.idle;
     }
-
-    if (animate) {
-      el.card.classList.remove("pop");
-      void el.card.offsetWidth;
-      el.card.classList.add("pop");
-    }
-
-    if (bannerText) {
-      el.banner.textContent = bannerText;
-      el.banner.classList.add("show");
-    } else {
-      el.banner.classList.remove("show");
-    }
-
-    if (finished) {
-      el.draw.textContent = "全部題目都抽完了 · 再玩一輪";
-      el.draw.classList.add("finished");
-      el.meta.textContent = "謝謝你們願意認真地認識彼此。";
-    } else {
-      el.draw.textContent = state.cursor === 0 ? "抽第一題" : "再抽一題";
-      el.draw.classList.remove("finished");
-      var next = state.queue[state.cursor][0];
-      var left = stageProgress()[next];
-      el.meta.textContent = "還剩 " + (total - state.cursor) + " 題　·　" + STAGES[next].name + "剩 " + (left.total - left.drawn) + " 題";
-    }
-
-    renderStages(stageIdx);
-    renderHistory();
+    if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
+    btn.textContent = state.cursor === 0 ? ui.first
+                    : state.cursor >= state.queue.length ? ui.again : ui.next;
+    titleEl.textContent = ui.title;
+    titleEl.className = lang === "en" ? "en" : "";
+    titleEl.setAttribute("lang", ui.htmlLang);
+    document.title = ui.title;
+    document.documentElement.setAttribute("lang", ui.htmlLang);
+    langBtn.textContent = ui.toggle;
+    langBtn.setAttribute("lang", ui.toggleLang);
+    fit();
   }
 
-  /* ---------- actions ---------- */
-  function draw() {
-    if (state.cursor >= state.queue.length) {
-      state = newState(); save(); render(false);
-      return;
+  /* 題目字放大後，太長的題目會自動縮小到剛好放得進畫面，不用捲動 */
+  function fit() {
+    qEl.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(qEl).fontSize), min = 22;
+    while (size > min && stageEl.scrollHeight > stageEl.clientHeight + 1) {
+      size -= 1;
+      qEl.style.fontSize = size + "px";
     }
-    var prevStage = state.cursor > 0 ? state.queue[state.cursor - 1][0] : -1;
+  }
+
+  btn.addEventListener("click", function () {
+    if (state.cursor >= state.queue.length) { state = newState(); }
     state.cursor++;
     save();
-    var stage = state.queue[state.cursor - 1][0];
-    var banner = null;
-    if (stage !== prevStage && prevStage !== -1) {
-      banner = "✨ 進入" + STAGES[stage].name + "：題目會越來越深入，請放慢步調，慢慢來。";
-    }
-    render(true, banner);
-    if (window.navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
-  }
+    render(true);
+  });
 
-  function reset() {
-    if (state.cursor > 0 && !window.confirm("確定要重新開始嗎？目前的進度會被清除。")) return;
-    state = newState(); save(); render(false);
-  }
+  langBtn.addEventListener("click", function () {
+    lang = lang === "zh" ? "en" : "zh";
+    save();
+    render(true);
+  });
 
-  el.draw.addEventListener("click", draw);
-  el.reset.addEventListener("click", reset);
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
-  state = load();
   save();
   render(false);
 })();
