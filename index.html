@@ -31,8 +31,8 @@
 
   /* 第一階段：晚霞 → 第二階段：暮色 → 第三階段：星夜 */
   body {
-    --c1: #3b2a6e; --c2: #a2456b; --c3: #f08a5c; --c4: #ffc27a;
-    --orb: #ffb766; --orb-x: 50%; --orb-y: 98%; --orb-size: 92vmin; --stars: 0;
+    --c1: #3b2a6e; --c2: #9a416b; --c3: #e47a58; --c4: #f09a62;
+    --orb: #ffae5c; --orb-x: 50%; --orb-y: 98%; --orb-size: 92vmin; --stars: 0;
   }
   body[data-stage="2"] {
     --c1: #211a4d; --c2: #5d2f7c; --c3: #c4527a; --c4: #f2906e;
@@ -112,7 +112,7 @@
   }
 
   /* 手寫字體本身是細體，用同色描邊加粗 */
-  h1, .question, button {
+  h1, .question, #draw, .lang button {
     -webkit-text-stroke: .045em currentColor;
     paint-order: stroke fill;
   }
@@ -146,6 +146,7 @@
     word-break: break-word;
     text-shadow: 0 2px 18px rgba(30, 10, 50, .5);
   }
+  .question.en { font-size: clamp(1.45rem, 6.2vw, 2.05rem); line-height: 1.6; letter-spacing: .02em; }
   .question.idle { opacity: .8; }
   .question.in { animation: glow-in .9s cubic-bezier(.2,.8,.3,1); }
   @keyframes glow-in {
@@ -153,7 +154,7 @@
     to   { opacity: 1; transform: none; filter: none; }
   }
 
-  button {
+  #draw {
     appearance: none;
     border: 0;
     width: 100%;
@@ -170,14 +171,48 @@
     touch-action: manipulation;
     transition: transform .12s, box-shadow .12s;
   }
-  button:active { transform: scale(.97); box-shadow: 0 0 0 3px rgba(255, 241, 220, .22), 0 4px 14px rgba(20, 8, 40, .35); }
-  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+  #draw:active { transform: scale(.97); box-shadow: 0 0 0 3px rgba(255, 241, 220, .22), 0 4px 14px rgba(20, 8, 40, .35); }
+  #draw:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+
+  /* 中文 / English 切換 */
+  .lang {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 1.15rem;
+  }
+  .lang span { opacity: .5; }
+  .lang button {
+    appearance: none;
+    background: none;
+    border: 0;
+    min-width: 64px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font: inherit;
+    color: var(--ink);
+    opacity: .75;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-text-stroke-width: .03em;
+    text-shadow: 0 0 6px rgba(58, 33, 80, .75), 0 0 14px rgba(58, 33, 80, .5);
+  }
+  .lang button[aria-pressed="true"] {
+    opacity: 1;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .lang button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
   @media (max-height: 640px) {
     .app { padding-top: max(26px, env(safe-area-inset-top)); }
     .stage { padding: 18px 0; }
     .question { line-height: 1.65; }
-    button { min-height: 56px; }
+    #draw { min-height: 56px; }
+    .lang { margin-top: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -193,62 +228,184 @@
     <p class="question idle" id="question">準備好了嗎？</p>
   </section>
   <button id="draw" type="button">翻開第一題</button>
+  <div class="lang" role="group" aria-label="Language / 語言">
+    <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="true">中文</button>
+    <span aria-hidden="true">/</span>
+    <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+  </div>
 </main>
 
 <script>
 (function () {
   "use strict";
 
-  var STAGES = [
+  /* 題目出自 Arthur Aron 等人的 36 questions；每題都有中英文對照。 */
+  var STAGES =
+[
     [
-      "如果你可以選擇任何人來當你的晚餐嘉賓，你會選擇誰？",
-      "你希望自己出名嗎？希望自己以什麼方式出名？",
-      "在打電話之前，你是否曾經預演過自己要說什麼？為什麼？",
-      "對於你來說，一個「完美」的一天必須具備什麼元素？",
-      "你上一次唱歌給自己聽是什麼時候？上一次唱給別人聽呢？",
-      "如果你能夠活到九十歲，而你能選擇保有三十歲的身體或三十歲的心靈活力，你會選擇保有哪個？",
-      "你對於自己將如何死去，是否曾有過神秘的預感？",
-      "說出三個你和你對面這位先生/女士的共同點",
-      "在人生中，你最感激的事情是什麼？",
-      "如果你能改變你成長過程中的任何一件事，你會想改變什麼？",
-      "花四分鐘時間告訴對面這位夥伴你的人生故事，越詳細越好。",
-      "如果你明天一早醒來，你可以增加一個技能或能力，你希望是什麼？"
+      {
+        "zh": "如果可以從全世界挑選任何人，你想邀請誰來共進晚餐？",
+        "en": "Given the choice of anyone in the world, whom would you want as a dinner guest?"
+      },
+      {
+        "zh": "你想成名嗎？想以什麼方式成名？",
+        "en": "Would you like to be famous? In what way?"
+      },
+      {
+        "zh": "打電話之前，你會不會先在心裡演練要說什麼？為什麼？",
+        "en": "Before making a telephone call, do you ever rehearse what you are going to say? Why?"
+      },
+      {
+        "zh": "對你來說，怎樣才算是「完美」的一天？",
+        "en": "What would constitute a “perfect” day for you?"
+      },
+      {
+        "zh": "你上一次自己唱歌是什麼時候？上一次唱給別人聽呢？",
+        "en": "When did you last sing to yourself? To someone else?"
+      },
+      {
+        "zh": "假如你能活到九十歲，而且在人生最後的六十年裡，可以選擇保有三十歲的心智或三十歲的身體，你會選哪一個？",
+        "en": "If you were able to live to the age of 90 and retain either the mind or body of a 30-year-old for the last 60 years of your life, which would you want?"
+      },
+      {
+        "zh": "關於自己會怎麼死去，你心裡是否有個隱約的預感？",
+        "en": "Do you have a secret hunch about how you will die?"
+      },
+      {
+        "zh": "說出三件你和對方看起來都有的共同點。",
+        "en": "Name three things you and your partner appear to have in common."
+      },
+      {
+        "zh": "在你的人生中，最讓你心懷感激的是什麼？",
+        "en": "For what in your life do you feel most grateful?"
+      },
+      {
+        "zh": "如果可以改變自己被教養長大的方式，你會想改變什麼？",
+        "en": "If you could change anything about the way you were raised, what would it be?"
+      },
+      {
+        "zh": "花四分鐘，盡可能詳細地向對方訴說你的人生故事。",
+        "en": "Take four minutes and tell your partner your life story in as much detail as possible."
+      },
+      {
+        "zh": "如果明天一覺醒來，你能多擁有一項特質或能力，你希望是什麼？",
+        "en": "If you could wake up tomorrow having gained any one quality or ability, what would it be?"
+      }
     ],
     [
-      "如果有一個水晶球可以告訴你關於你的所有事、你的人生或你的未來，你最想知道什麼是？",
-      "有沒有什麼事情是你夢寐以求想做的？為何你沒有做這件事？",
-      "你人生最大的成就是什麼？",
-      "在友情中，你最重視的事情是什麼？",
-      "你人生中最珍惜的是哪一段回憶？",
-      "你人生中最糟糕的是哪一段回憶？",
-      "如果你知道一年後你會死掉，你會想改變現在你的生活方式嗎？為什麼？",
-      "友情對於你的意義是什麼？",
-      "愛情以及喜歡在你人生中扮演著什麼樣的角色？",
-      "輪流分享你面前的夥伴五個正向特質",
-      "你們的家庭關係如何？你會覺得自己比其他家庭的孩子更幸福嗎？",
-      "你覺得自己與媽媽的關係如何？"
+      {
+        "zh": "如果有顆水晶球能告訴你關於自己、你的人生、未來或任何事的真相，你會想知道什麼？",
+        "en": "If a crystal ball could tell you the truth about yourself, your life, the future or anything else, what would you want to know?"
+      },
+      {
+        "zh": "有沒有什麼事是你夢想了很久的？為什麼還沒去做？",
+        "en": "Is there something that you’ve dreamed of doing for a long time? Why haven’t you done it?"
+      },
+      {
+        "zh": "你人生中最大的成就是什麼？",
+        "en": "What is the greatest accomplishment of your life?"
+      },
+      {
+        "zh": "在友情裡，你最看重什麼？",
+        "en": "What do you value most in a friendship?"
+      },
+      {
+        "zh": "你最珍惜的回憶是什麼？",
+        "en": "What is your most treasured memory?"
+      },
+      {
+        "zh": "你最糟糕、最難受的回憶是什麼？",
+        "en": "What is your most terrible memory?"
+      },
+      {
+        "zh": "如果你知道自己一年後會突然離世，你會改變現在的生活方式嗎？為什麼？",
+        "en": "If you knew that in one year you would die suddenly, would you change anything about the way you are now living? Why?"
+      },
+      {
+        "zh": "友情對你來說意味著什麼？",
+        "en": "What does friendship mean to you?"
+      },
+      {
+        "zh": "愛與情感在你的生命中扮演什麼樣的角色？",
+        "en": "What roles do love and affection play in your life?"
+      },
+      {
+        "zh": "輪流說出你覺得對方身上有哪些正面的特質，一共說五個。",
+        "en": "Alternate sharing something you consider a positive characteristic of your partner. Share a total of five items."
+      },
+      {
+        "zh": "你的家人之間有多親近、多溫暖？你覺得自己的童年比大多數人都更快樂嗎？",
+        "en": "How close and warm is your family? Do you feel your childhood was happier than most other people’s?"
+      },
+      {
+        "zh": "你怎麼看待自己和母親的關係？",
+        "en": "How do you feel about your relationship with your mother?"
+      }
     ],
     [
-      "造三個以「我們」開頭的句子。例如「我們都在這個房間裡感到⋯⋯」",
-      "完成以下這個句子：「我希望有人能與我共享⋯⋯」",
-      "若你將和你面前的夥伴成為親密的朋友，請跟他分享身為親密朋友該知道的事",
-      "誠實的告訴你面前的夥伴，你喜歡他的地方。（誠實到你覺得甚至不可能跟初次見面的人說這些話）",
-      "和夥伴分享你人生中最尷尬的片刻",
-      "你上一次在別人面前哭泣是什麼時候？還是你通常自己一個人哭泣？",
-      "告訴你的夥伴，你已經開始喜歡他的某些特質。",
-      "對於你而言，哪些事情開不得玩笑？",
-      "如果你今晚就會死去，死去前沒有機會再與任何人溝通，你會最後悔沒和誰說什麼話？為什麼這些話你不及早跟他說？",
-      "你的房子著火了，裡頭有所有你愛的東西，你只有幾分鐘的時間可以救出一個東西，你會選擇救什麼？",
-      "家族裡的所有成員哪個人死去，你會最傷心？為什麼？",
-      "分享一個你的私人困擾，並請你的夥伴給你一些建議。接著問問他對於你的私人困擾的看法。"
+      {
+        "zh": "兩個人各說出三句真實的「我們」句子。例如：「我們兩個都在這個房間裡，感覺到……」",
+        "en": "Make three true “we” statements each. For instance, “We are both in this room feeling ...”"
+      },
+      {
+        "zh": "請完成這個句子：「我希望有個人可以和我分享……」",
+        "en": "Complete this sentence: “I wish I had someone with whom I could share ...”"
+      },
+      {
+        "zh": "如果你們要成為親近的朋友，請分享你覺得對方需要了解你的哪些事。",
+        "en": "If you were going to become a close friend with your partner, please share what would be important for him or her to know."
+      },
+      {
+        "zh": "告訴對方你喜歡他哪些地方；這一次請非常坦白，說出那些你通常不會對剛認識的人說的話。",
+        "en": "Tell your partner what you like about them; be very honest this time, saying things that you might not say to someone you’ve just met."
+      },
+      {
+        "zh": "和對方分享一個你人生中令你尷尬的時刻。",
+        "en": "Share with your partner an embarrassing moment in your life."
+      },
+      {
+        "zh": "你上一次在別人面前哭是什麼時候？自己一個人哭呢？",
+        "en": "When did you last cry in front of another person? By yourself?"
+      },
+      {
+        "zh": "告訴對方，你已經喜歡上他的哪一點。",
+        "en": "Tell your partner something that you like about them already."
+      },
+      {
+        "zh": "有什麼事情，是嚴肅到不能拿來開玩笑的？",
+        "en": "What, if anything, is too serious to be joked about?"
+      },
+      {
+        "zh": "如果你今晚就會離世，而且沒有機會再和任何人聯絡，你最後悔沒有對誰說什麼？為什麼直到現在還沒說？",
+        "en": "If you were to die this evening with no opportunity to communicate with anyone, what would you most regret not having told someone? Why haven’t you told them yet?"
+      },
+      {
+        "zh": "你的房子著火了，裡面有你擁有的一切。救出你所愛的人和寵物之後，你還有時間能安全地再衝進去搶救一樣東西。你會救什麼？為什麼？",
+        "en": "Your house, containing everything you own, catches fire. After saving your loved ones and pets, you have time to safely make a final dash to save any one item. What would it be? Why?"
+      },
+      {
+        "zh": "在你所有的家人中，誰的離世會讓你最難以承受？為什麼？",
+        "en": "Of all the people in your family, whose death would you find most disturbing? Why?"
+      },
+      {
+        "zh": "分享一個你個人的困擾，並請對方說說，如果是他，會怎麼面對。接著也請對方回頭告訴你，他覺得你對這個困擾有著什麼樣的感受。",
+        "en": "Share a personal problem and ask your partner’s advice on how he or she might handle it. Also, ask your partner to reflect back to you how you seem to be feeling about the problem you have chosen."
+      }
     ]
   ];
 
-  var STORE_KEY = "qna36.v2";
+  var UI = {
+    zh: { idle: "準備好了嗎？", first: "翻開第一題", next: "下一題", again: "再玩一輪", htmlLang: "zh-Hant" },
+    en: { idle: "Ready?", first: "First question", next: "Next question", again: "Play again", htmlLang: "en" }
+  };
+
+  var STORE_KEY = "qna36.v3";
+  var LANG_KEY = "qna36.lang";
   var SIGNATURE = STAGES.map(function (s) { return s.length; }).join(",");
 
   var qEl = document.getElementById("question");
   var btn = document.getElementById("draw");
+  var langBtns = document.querySelectorAll(".lang button");
 
   function randInt(n) {
     if (window.crypto && crypto.getRandomValues) {
@@ -280,23 +437,33 @@
     } catch (e) {}
     return newState();
   }
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  }
+  function loadLang() {
+    try { var l = localStorage.getItem(LANG_KEY); if (l === "en" || l === "zh") return l; } catch (e) {}
+    return "zh";
+  }
 
   var state = load();
+  var lang = loadLang();
 
   function render(animate) {
+    var ui = UI[lang];
     var cur = state.cursor > 0 ? state.queue[state.cursor - 1] : null;
     document.body.setAttribute("data-stage", cur ? cur[0] + 1 : 1);
+    qEl.setAttribute("lang", ui.htmlLang);
     if (cur) {
-      qEl.className = "question";
-      qEl.textContent = STAGES[cur[0]][cur[1]];
-      if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
+      qEl.className = "question" + (lang === "en" ? " en" : "");
+      qEl.textContent = STAGES[cur[0]][cur[1]][lang];
     } else {
-      qEl.className = "question idle";
-      qEl.textContent = "準備好了嗎？";
+      qEl.className = "question idle" + (lang === "en" ? " en" : "");
+      qEl.textContent = ui.idle;
     }
-    btn.textContent = state.cursor === 0 ? "翻開第一題"
-                    : state.cursor >= state.queue.length ? "再玩一輪" : "下一題";
+    if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
+    btn.textContent = state.cursor === 0 ? ui.first
+                    : state.cursor >= state.queue.length ? ui.again : ui.next;
+    langBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
   }
 
   btn.addEventListener("click", function () {
@@ -304,6 +471,16 @@
     state.cursor++;
     save();
     render(true);
+  });
+
+  langBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var l = b.getAttribute("data-lang");
+      if (l === lang) return;
+      lang = l;
+      save();
+      render(true);
+    });
   });
 
   save();
