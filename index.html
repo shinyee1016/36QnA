@@ -3,20 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120d0c">
+<meta name="theme-color" content="#fff6ea">
 <title>靈魂拷問抽題器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="FONTURL" rel="stylesheet">
 <style>
+  /* 背景色塊的顏色會隨階段慢慢變化：晨光暖黃 → 蜜桃 → 玫瑰粉 */
+  @property --b1 { syntax: "<color>"; inherits: true; initial-value: #ffe3a8; }
+  @property --b2 { syntax: "<color>"; inherits: true; initial-value: #cfe6c9; }
+
   :root {
-    --bg: #120d0c;
-    --ink: #f4ece3;
-    --glow: #a8651f;          /* 隨階段加深：琥珀 → 赤橙 → 深紅 */
-    --serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", "PMingLiU", "Noto Serif CJK TC", serif;
+    --paper: #fff6ea;
+    --note: #fffdf8;
+    --ink: #5b4535;
+    --btn: #b9593a;
+    --btn-d: #9c472c;
+    --hand: "Iansui", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", "Noto Serif TC", serif;
   }
-  body[data-stage="2"] { --glow: #a63e22; }
-  body[data-stage="3"] { --glow: #8a1a2b; }
+  body              { --b1: #ffe3a8; --b2: #cfe6c9; }
+  body[data-stage="2"] { --b1: #ffcfa6; --b2: #f6dcb8; }
+  body[data-stage="3"] { --b1: #ffbfb8; --b2: #f3cfe0; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -24,34 +31,42 @@
     min-height: 100vh;
     min-height: 100dvh;
     color: var(--ink);
-    font-family: var(--serif);
+    font-family: var(--hand);
     background:
-      radial-gradient(90% 60% at 50% -5%, var(--glow), transparent 70%),
-      var(--bg);
+      radial-gradient(70% 45% at 0% 0%, var(--b1), transparent 70%),
+      radial-gradient(70% 45% at 100% 100%, var(--b2), transparent 70%),
+      var(--paper);
     background-attachment: fixed;
-    transition: --glow .6s;
+    transition: --b1 1.2s ease, --b2 1.2s ease;
   }
 
   .app {
     min-height: 100vh;
     min-height: 100dvh;
-    max-width: 640px;
+    max-width: 600px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    padding: max(36px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-             max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    padding: max(40px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
+             max(28px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
   }
 
   h1 {
     margin: 0;
     text-align: center;
-    font-weight: 900;
-    font-size: clamp(1.6rem, 8.6vw, 3.2rem);
+    font-weight: 400;
+    font-size: clamp(2rem, 9.5vw, 3rem);
+    letter-spacing: .06em;
+    line-height: 1.25;
     white-space: nowrap;
-    letter-spacing: .12em;
-    text-indent: .12em;       /* 抵銷字距讓標題真正置中 */
-    line-height: 1.2;
+  }
+  .squiggle {
+    display: block;
+    width: 150px;
+    height: 12px;
+    margin: 6px auto 0;
+    color: var(--btn);
+    opacity: .75;
   }
 
   .stage {
@@ -59,53 +74,75 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 32px 0;
+    padding: 28px 0;
     min-height: 0;
+  }
+
+  /* 像一張手寫便條紙 */
+  .note {
+    position: relative;
+    width: 100%;
+    max-height: 100%;
     overflow-y: auto;
+    padding: 40px 26px 36px;
+    background: var(--note);
+    border-radius: 18px 22px 20px 24px / 22px 18px 24px 20px;
+    box-shadow: 0 1px 2px rgba(120,80,40,.10), 0 10px 28px rgba(150,100,50,.16);
+    transform: rotate(-1.2deg);
+  }
+  .note::before {                       /* 紙膠帶 */
+    content: "";
+    position: absolute;
+    top: -12px; left: 50%;
+    width: 96px; height: 26px;
+    transform: translateX(-50%) rotate(2.5deg);
+    background: color-mix(in srgb, var(--b1) 70%, white);
+    opacity: .85;
+    border-radius: 3px;
+    clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 50%, 100% 100%, 12% 100%, 8% 92%, 4% 100%, 0 90%, 4% 50%);
   }
   .question {
     margin: 0;
-    width: 100%;
-    font-weight: 600;
-    font-size: clamp(1.55rem, 6.4vw, 2.3rem);
-    line-height: 1.75;
+    font-size: clamp(1.5rem, 6.2vw, 2.1rem);
+    line-height: 1.85;
     text-align: center;
     text-wrap: balance;
     word-break: break-word;
   }
-  .question.idle {
-    font-size: clamp(6rem, 34vw, 11rem);
-    font-weight: 900;
-    line-height: 1;
-    opacity: .12;
-  }
-  .question.in { animation: rise .6s cubic-bezier(.2,.7,.2,1); }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
-    to   { opacity: 1; transform: none; filter: none; }
+  .question.idle { opacity: .5; }
+  .question.in { animation: settle .7s cubic-bezier(.2,.8,.3,1); }
+  @keyframes settle {
+    from { opacity: 0; transform: translateY(10px) rotate(.8deg); }
+    to   { opacity: 1; transform: none; }
   }
 
   button {
     appearance: none;
     border: 0;
     width: 100%;
-    min-height: 64px;
-    padding: 16px 24px;
+    min-height: 62px;
+    padding: 14px 24px;
     font: inherit;
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: .3em;
-    text-indent: .3em;
-    color: var(--bg);
-    background: var(--ink);
+    font-size: 1.4rem;
+    letter-spacing: .12em;
+    color: #fff;
+    background: var(--btn);
     border-radius: 999px;
+    box-shadow: 0 6px 0 var(--btn-d), 0 12px 20px rgba(150,80,40,.22);
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform .1s, background .2s;
+    transition: transform .1s, box-shadow .1s;
   }
-  button:active { transform: scale(.97); }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--btn-d), 0 4px 10px rgba(150,80,40,.2); }
   button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
+  @media (max-height: 640px) {
+    .app { padding-top: max(24px, env(safe-area-inset-top)); }
+    .stage { padding: 20px 0; }
+    .note { padding: 32px 22px 28px; }
+    .question { line-height: 1.7; }
+    button { min-height: 56px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -113,11 +150,14 @@
 </head>
 <body data-stage="1">
 <main class="app">
-  <h1>靈魂拷問抽題器</h1>
+  <header>
+    <h1>靈魂拷問抽題器</h1>
+    <svg class="squiggle" viewBox="0 0 150 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 7 C 14 1, 22 11, 34 6 S 56 2, 68 7 S 92 11, 104 6 S 130 2, 147 6"/></svg>
+  </header>
   <section class="stage" aria-live="polite">
-    <p class="question idle" id="question" aria-hidden="true">？</p>
+    <div class="note"><p class="question idle" id="question">準備好了嗎？</p></div>
   </section>
-  <button id="draw" type="button">開始拷問</button>
+  <button id="draw" type="button">翻開第一題</button>
 </main>
 
 <script>
@@ -214,16 +254,14 @@
     document.body.setAttribute("data-stage", cur ? cur[0] + 1 : 1);
     if (cur) {
       qEl.className = "question";
-      qEl.removeAttribute("aria-hidden");
       qEl.textContent = STAGES[cur[0]][cur[1]];
       if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
     } else {
       qEl.className = "question idle";
-      qEl.setAttribute("aria-hidden", "true");
-      qEl.textContent = "？";
+      qEl.textContent = "準備好了嗎？";
     }
-    btn.textContent = state.cursor === 0 ? "開始拷問"
-                    : state.cursor >= state.queue.length ? "再來一輪" : "下一題";
+    btn.textContent = state.cursor === 0 ? "翻開第一題"
+                    : state.cursor >= state.queue.length ? "再玩一輪" : "下一題";
   }
 
   btn.addEventListener("click", function () {
