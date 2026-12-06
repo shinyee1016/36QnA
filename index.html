@@ -101,8 +101,8 @@
   .app {
     position: relative;
     z-index: 1;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
     max-width: 600px;
     margin: 0 auto;
     display: flex;
@@ -112,7 +112,7 @@
   }
 
   /* 手寫字體本身是細體，用同色描邊加粗 */
-  h1, .question, #draw, .lang button {
+  h1, .question, #draw, #langBtn {
     -webkit-text-stroke: .045em currentColor;
     paint-order: stroke fill;
   }
@@ -125,6 +125,13 @@
     line-height: 1.25;
     white-space: nowrap;
     text-shadow: 0 2px 20px rgba(30, 10, 50, .35);
+  }
+  h1.en {
+    font-size: clamp(1.9rem, 8.6vw, 2.7rem);
+    letter-spacing: .03em;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .stage {
@@ -139,14 +146,14 @@
   .question {
     margin: 0;
     width: 100%;
-    font-size: clamp(1.7rem, 7.2vw, 2.4rem);
-    line-height: 1.8;
+    font-size: clamp(2.55rem, 10.8vw, 3.6rem);
+    line-height: 1.6;
     text-align: center;
     text-wrap: balance;
     word-break: break-word;
     text-shadow: 0 2px 18px rgba(30, 10, 50, .5);
   }
-  .question.en { font-size: clamp(1.45rem, 6.2vw, 2.05rem); line-height: 1.6; letter-spacing: .02em; }
+  .question.en { font-size: clamp(2.2rem, 9.3vw, 3.1rem); line-height: 1.4; letter-spacing: .02em; }
   .question.idle { opacity: .8; }
   .question.in { animation: glow-in .9s cubic-bezier(.2,.8,.3,1); }
   @keyframes glow-in {
@@ -174,43 +181,31 @@
   #draw:active { transform: scale(.97); box-shadow: 0 0 0 3px rgba(255, 241, 220, .22), 0 4px 14px rgba(20, 8, 40, .35); }
   #draw:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
 
-  /* 中文 / English 切換 */
-  .lang {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    margin-top: 14px;
-    font-size: 1.15rem;
-  }
-  .lang span { opacity: .5; }
-  .lang button {
+  /* 語言切換：只留一顆，顯示「要切換成哪一種語言」 */
+  .lang { display: flex; justify-content: center; margin-top: 14px; }
+  #langBtn {
     appearance: none;
     background: none;
     border: 0;
-    min-width: 64px;
     min-height: 44px;
-    padding: 6px 12px;
+    padding: 6px 18px;
     font: inherit;
+    font-size: 1.2rem;
+    letter-spacing: .06em;
     color: var(--ink);
-    opacity: .75;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-text-stroke-width: .03em;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
     text-shadow: 0 0 6px rgba(58, 33, 80, .75), 0 0 14px rgba(58, 33, 80, .5);
   }
-  .lang button[aria-pressed="true"] {
-    opacity: 1;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
-  }
-  .lang button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+  #langBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
   @media (max-height: 640px) {
     .app { padding-top: max(26px, env(safe-area-inset-top)); }
     .stage { padding: 18px 0; }
-    .question { line-height: 1.65; }
     #draw { min-height: 56px; }
     .lang { margin-top: 6px; }
   }
@@ -223,15 +218,13 @@
 <div class="orb" aria-hidden="true"></div>
 <div class="stars" aria-hidden="true"></div>
 <main class="app">
-  <h1>靈魂拷問抽題器</h1>
+  <h1 id="title">靈魂拷問抽題器</h1>
   <section class="stage" aria-live="polite">
     <p class="question idle" id="question">準備好了嗎？</p>
   </section>
   <button id="draw" type="button">翻開第一題</button>
-  <div class="lang" role="group" aria-label="Language / 語言">
-    <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="true">中文</button>
-    <span aria-hidden="true">/</span>
-    <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+  <div class="lang">
+    <button id="langBtn" type="button" lang="en">Switch to English</button>
   </div>
 </main>
 
@@ -395,8 +388,10 @@
   ];
 
   var UI = {
-    zh: { idle: "準備好了嗎？", first: "翻開第一題", next: "下一題", again: "再玩一輪", htmlLang: "zh-Hant" },
-    en: { idle: "Ready?", first: "First question", next: "Next question", again: "Play again", htmlLang: "en" }
+    zh: { title: "靈魂拷問抽題器", idle: "準備好了嗎？", first: "翻開第一題", next: "下一題", again: "再玩一輪",
+          toggle: "Switch to English", toggleLang: "en", htmlLang: "zh-Hant" },
+    en: { title: "Soul-Searching Questions", idle: "Ready?", first: "First question", next: "Next question", again: "Play again",
+          toggle: "切換成中文", toggleLang: "zh-Hant", htmlLang: "en" }
   };
 
   var STORE_KEY = "qna36.v3";
@@ -405,7 +400,9 @@
 
   var qEl = document.getElementById("question");
   var btn = document.getElementById("draw");
-  var langBtns = document.querySelectorAll(".lang button");
+  var langBtn = document.getElementById("langBtn");
+  var titleEl = document.getElementById("title");
+  var stageEl = document.querySelector(".stage");
 
   function randInt(n) {
     if (window.crypto && crypto.getRandomValues) {
@@ -463,7 +460,24 @@
     if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
     btn.textContent = state.cursor === 0 ? ui.first
                     : state.cursor >= state.queue.length ? ui.again : ui.next;
-    langBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
+    titleEl.textContent = ui.title;
+    titleEl.className = lang === "en" ? "en" : "";
+    titleEl.setAttribute("lang", ui.htmlLang);
+    document.title = ui.title;
+    document.documentElement.setAttribute("lang", ui.htmlLang);
+    langBtn.textContent = ui.toggle;
+    langBtn.setAttribute("lang", ui.toggleLang);
+    fit();
+  }
+
+  /* 題目字放大後，太長的題目會自動縮小到剛好放得進畫面，不用捲動 */
+  function fit() {
+    qEl.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(qEl).fontSize), min = 22;
+    while (size > min && stageEl.scrollHeight > stageEl.clientHeight + 1) {
+      size -= 1;
+      qEl.style.fontSize = size + "px";
+    }
   }
 
   btn.addEventListener("click", function () {
@@ -473,15 +487,14 @@
     render(true);
   });
 
-  langBtns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      var l = b.getAttribute("data-lang");
-      if (l === lang) return;
-      lang = l;
-      save();
-      render(true);
-    });
+  langBtn.addEventListener("click", function () {
+    lang = lang === "zh" ? "en" : "zh";
+    save();
+    render(true);
   });
+
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   save();
   render(false);
