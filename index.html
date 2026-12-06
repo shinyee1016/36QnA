@@ -25,6 +25,7 @@
 
   :root {
     --ink: #fff1dc;
+    --gold: #ffd08a;
     --plum: #3a2150;
     --hand: "Dusk Handwriting", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", "STKaiti", "Noto Serif TC", serif;
   }
@@ -111,27 +112,49 @@
              max(30px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
   }
 
-  /* 手寫字體本身是細體，用同色描邊加粗 */
-  h1, .question, #draw, #langBtn {
-    -webkit-text-stroke: .045em currentColor;
-    paint-order: stroke fill;
-  }
+  /* 標題：琥珀金色、字距寬鬆，下方有一條細分隔線，和奶油白的題目區隔開來 */
   h1 {
     margin: 0;
     text-align: center;
     font-weight: 400;
-    font-size: clamp(2.2rem, 10.4vw, 3.4rem);
-    letter-spacing: .08em;
+    font-size: clamp(1.9rem, 8.8vw, 2.9rem);
+    letter-spacing: .2em;
+    text-indent: .2em;
     line-height: 1.25;
     white-space: nowrap;
-    text-shadow: 0 2px 20px rgba(30, 10, 50, .35);
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 190, 110, .35), 0 2px 12px rgba(30, 10, 50, .45);
   }
   h1.en {
-    font-size: clamp(1.9rem, 8.6vw, 2.7rem);
-    letter-spacing: .03em;
+    font-size: clamp(1.7rem, 7.6vw, 2.4rem);
+    letter-spacing: .08em;
+    text-indent: .08em;
     line-height: 1.2;
     white-space: normal;
     text-wrap: balance;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px auto 0;
+    width: 150px;
+    color: var(--gold);
+    opacity: .75;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, currentColor);
+  }
+  .divider::after { transform: scaleX(-1); }
+  .divider i {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
   }
 
   .stage {
@@ -168,7 +191,7 @@
     min-height: 62px;
     padding: 14px 24px;
     font: inherit;
-    font-size: 1.5rem;
+    font-size: 1.7rem;
     letter-spacing: .14em;
     color: var(--plum);
     background: var(--ink);
@@ -195,7 +218,6 @@
     color: var(--ink);
     cursor: pointer;
     touch-action: manipulation;
-    -webkit-text-stroke-width: .03em;
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 6px;
@@ -218,7 +240,10 @@
 <div class="orb" aria-hidden="true"></div>
 <div class="stars" aria-hidden="true"></div>
 <main class="app">
-  <h1 id="title">靈魂拷問抽題器</h1>
+  <header>
+    <h1 id="title">靈魂拷問抽題器</h1>
+    <div class="divider" aria-hidden="true"><i></i></div>
+  </header>
   <section class="stage" aria-live="polite">
     <p class="question idle" id="question">準備好了嗎？</p>
   </section>
