@@ -3,179 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f1b2e">
-<title>36 題 · 加深彼此的問答遊戲</title>
+<meta name="theme-color" content="#120d0c">
+<title>靈魂拷問抽題器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg1: #1f1b2e;
-    --bg2: #3a2a4d;
-    --card: #fffaf3;
-    --ink: #2b2433;
-    --muted: #8a7f94;
-    --accent: #e9825b;
-    --accent-d: #d2683f;
-    --s1: #4fa3a5;
-    --s2: #e0a23a;
-    --s3: #d65a7a;
-    --stage: var(--s1);
+    --bg: #120d0c;
+    --ink: #f4ece3;
+    --glow: #a8651f;          /* 隨階段加深：琥珀 → 赤橙 → 深紅 */
+    --serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", "PMingLiU", "Noto Serif CJK TC", serif;
   }
-  body[data-stage="1"] { --stage: var(--s1); }
-  body[data-stage="2"] { --stage: var(--s2); }
-  body[data-stage="3"] { --stage: var(--s3); }
+  body[data-stage="2"] { --glow: #a63e22; }
+  body[data-stage="3"] { --glow: #8a1a2b; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; min-height: 100%; }
+  html, body { margin: 0; height: 100%; }
   body {
     min-height: 100vh;
     min-height: 100dvh;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
-    color: #f5eefb;
-    background: radial-gradient(120% 90% at 50% 0%, var(--bg2), var(--bg1) 70%) fixed;
-    display: flex;
-    justify-content: center;
-    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-             max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  }
-  .app {
-    width: 100%;
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  header { text-align: center; padding-top: 4px; }
-  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .08em; font-weight: 700; }
-  header p { margin: 6px 0 0; font-size: .85rem; color: #c9bdd6; }
-
-  /* progress */
-  .stages { display: flex; gap: 8px; }
-  .stage-pill {
-    flex: 1;
-    padding: 8px 6px 9px;
-    border-radius: 12px;
-    background: rgba(255,255,255,.07);
-    text-align: center;
-    font-size: .78rem;
-    color: #b9aec7;
-    transition: background .3s, color .3s;
-  }
-  .stage-pill b { display: block; font-size: .85rem; margin-bottom: 5px; font-weight: 600; }
-  .stage-pill .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
-  .stage-pill .bar i { display: block; height: 100%; width: 0; background: currentColor; transition: width .4s; }
-  .stage-pill.active { background: rgba(255,255,255,.16); color: #fff; }
-  .stage-pill[data-s="1"].active .bar i, .stage-pill[data-s="1"].done .bar i { background: var(--s1); }
-  .stage-pill[data-s="2"].active .bar i, .stage-pill[data-s="2"].done .bar i { background: var(--s2); }
-  .stage-pill[data-s="3"].active .bar i, .stage-pill[data-s="3"].done .bar i { background: var(--s3); }
-  .stage-pill.done { color: #e6dcef; }
-
-  /* card */
-  .card {
-    position: relative;
-    background: var(--card);
     color: var(--ink);
-    border-radius: 24px;
-    padding: 28px 24px 30px;
-    min-height: 280px;
+    font-family: var(--serif);
+    background:
+      radial-gradient(90% 60% at 50% -5%, var(--glow), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    transition: --glow .6s;
+  }
+
+  .app {
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 640px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
+    padding: max(36px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+             max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  }
+
+  h1 {
+    margin: 0;
+    text-align: center;
+    font-weight: 900;
+    font-size: clamp(1.6rem, 8.6vw, 3.2rem);
+    white-space: nowrap;
+    letter-spacing: .12em;
+    text-indent: .12em;       /* 抵銷字距讓標題真正置中 */
+    line-height: 1.2;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    box-shadow: 0 18px 40px rgba(0,0,0,.35);
-    overflow: hidden;
-  }
-  .card::before {
-    content: "";
-    position: absolute; left: 0; right: 0; top: 0; height: 8px;
-    background: var(--stage);
-    transition: background .4s;
-  }
-  .tag {
-    align-self: flex-start;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .06em;
-    color: #fff;
-    background: var(--stage);
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 18px;
-    transition: background .4s;
+    padding: 32px 0;
+    min-height: 0;
+    overflow-y: auto;
   }
   .question {
     margin: 0;
-    font-size: 1.4rem;
-    line-height: 1.65;
+    width: 100%;
     font-weight: 600;
+    font-size: clamp(1.55rem, 6.4vw, 2.3rem);
+    line-height: 1.75;
+    text-align: center;
+    text-wrap: balance;
     word-break: break-word;
   }
-  .placeholder { color: var(--muted); font-size: 1.05rem; font-weight: 400; line-height: 1.8; }
-  .card.pop .tag, .card.pop .question { animation: pop .45s cubic-bezier(.2,.8,.3,1); }
-  @keyframes pop {
-    from { opacity: 0; transform: translateY(14px) scale(.98); }
-    to   { opacity: 1; transform: none; }
+  .question.idle {
+    font-size: clamp(6rem, 34vw, 11rem);
+    font-weight: 900;
+    line-height: 1;
+    opacity: .12;
+  }
+  .question.in { animation: rise .6s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+    to   { opacity: 1; transform: none; filter: none; }
   }
 
-  .banner {
-    display: none;
-    text-align: center;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: rgba(255,255,255,.12);
-    font-size: .92rem;
-    line-height: 1.6;
-  }
-  .banner.show { display: block; animation: pop .45s ease; }
-
-  /* button */
-  .draw {
+  button {
     appearance: none;
     border: 0;
     width: 100%;
-    padding: 18px 20px;
+    min-height: 64px;
+    padding: 16px 24px;
     font: inherit;
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    color: #fff;
-    background: linear-gradient(180deg, var(--accent), var(--accent-d));
-    border-radius: 18px;
-    box-shadow: 0 8px 0 #a64d2a, 0 14px 24px rgba(0,0,0,.3);
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: .3em;
+    text-indent: .3em;
+    color: var(--bg);
+    background: var(--ink);
+    border-radius: 999px;
     cursor: pointer;
-    transition: transform .08s, box-shadow .08s, filter .2s;
     touch-action: manipulation;
+    transition: transform .1s, background .2s;
   }
-  .draw:active { transform: translateY(5px); box-shadow: 0 3px 0 #a64d2a, 0 6px 12px rgba(0,0,0,.3); }
-  .draw:focus-visible, .link:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .draw.finished { background: linear-gradient(180deg, #7d6f8c, #655873); box-shadow: 0 8px 0 #473d52, 0 14px 24px rgba(0,0,0,.3); }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-  .meta { text-align: center; font-size: .85rem; color: #c9bdd6; }
-
-  /* history */
-  details {
-    background: rgba(255,255,255,.07);
-    border-radius: 16px;
-    padding: 4px 16px;
-  }
-  summary { cursor: pointer; padding: 12px 0; font-size: .92rem; color: #e6dcef; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "▾"; float: right; transition: transform .2s; }
-  details[open] summary::after { transform: rotate(180deg); }
-  ol.history { list-style: none; margin: 0; padding: 0 0 10px; display: flex; flex-direction: column; gap: 10px; }
-  ol.history li { display: flex; gap: 10px; font-size: .9rem; line-height: 1.55; color: #e9e1f1; }
-  ol.history .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: .55em; }
-  ol.history .empty { color: #a99dba; }
-  ol.history small { color: #a99dba; }
-
-  footer { text-align: center; }
-  .link {
-    appearance: none; background: none; border: 0; font: inherit;
-    font-size: .8rem; color: #a99dba; text-decoration: underline; cursor: pointer; padding: 8px;
-  }
-
-  @media (min-width: 560px) {
-    .question { font-size: 1.55rem; }
-    .card { min-height: 320px; padding: 36px 34px 38px; }
-  }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
@@ -183,29 +113,11 @@
 </head>
 <body data-stage="1">
 <main class="app">
-  <header>
-    <h1>36 題 · 更靠近彼此</h1>
-    <p>輪流抽題，認真回答，也專心聆聽。</p>
-  </header>
-
-  <nav class="stages" id="stages" aria-label="階段進度"></nav>
-
-  <section class="card" id="card" aria-live="polite">
-    <div class="tag" id="tag" hidden></div>
-    <p class="question placeholder" id="question">準備好了嗎？<br>按下按鈕，抽出第一道題目。<br>每道題都請雙方輪流回答。</p>
+  <h1>靈魂拷問抽題器</h1>
+  <section class="stage" aria-live="polite">
+    <p class="question idle" id="question" aria-hidden="true">？</p>
   </section>
-
-  <div class="banner" id="banner" role="status"></div>
-
-  <button class="draw" id="draw" type="button">抽一題</button>
-  <div class="meta" id="meta"></div>
-
-  <details id="histBox">
-    <summary>已抽過的題目（<span id="histCount">0</span>）</summary>
-    <ol class="history" id="history"></ol>
-  </details>
-
-  <footer><button class="link" id="reset" type="button">重新開始</button></footer>
+  <button id="draw" type="button">開始拷問</button>
 </main>
 
 <script>
@@ -213,7 +125,7 @@
   "use strict";
 
   var STAGES = [
-    { name: "第一階段", questions: [
+    [
       "如果你可以選擇任何人來當你的晚餐嘉賓，你會選擇誰？",
       "你希望自己出名嗎？希望自己以什麼方式出名？",
       "在打電話之前，你是否曾經預演過自己要說什麼？為什麼？",
@@ -226,8 +138,8 @@
       "如果你能改變你成長過程中的任何一件事，你會想改變什麼？",
       "花四分鐘時間告訴對面這位夥伴你的人生故事，越詳細越好。",
       "如果你明天一早醒來，你可以增加一個技能或能力，你希望是什麼？"
-    ]},
-    { name: "第二階段", questions: [
+    ],
+    [
       "如果有一個水晶球可以告訴你關於你的所有事、你的人生或你的未來，你最想知道什麼是？",
       "有沒有什麼事情是你夢寐以求想做的？為何你沒有做這件事？",
       "你人生最大的成就是什麼？",
@@ -240,8 +152,8 @@
       "輪流分享你面前的夥伴五個正向特質",
       "你們的家庭關係如何？你會覺得自己比其他家庭的孩子更幸福嗎？",
       "你覺得自己與媽媽的關係如何？"
-    ]},
-    { name: "第三階段", questions: [
+    ],
+    [
       "造三個以「我們」開頭的句子。例如「我們都在這個房間裡感到⋯⋯」",
       "完成以下這個句子：「我希望有人能與我共享⋯⋯」",
       "若你將和你面前的夥伴成為親密的朋友，請跟他分享身為親密朋友該知道的事",
@@ -254,21 +166,15 @@
       "你的房子著火了，裡頭有所有你愛的東西，你只有幾分鐘的時間可以救出一個東西，你會選擇救什麼？",
       "家族裡的所有成員哪個人死去，你會最傷心？為什麼？",
       "分享一個你的私人困擾，並請你的夥伴給你一些建議。接著問問他對於你的私人困擾的看法。"
-    ]}
+    ]
   ];
 
-  var STORE_KEY = "qna36.v1";
-  var SIGNATURE = STAGES.map(function (s) { return s.questions.length; }).join(",");
-  var COLORS = ["#4fa3a5", "#e0a23a", "#d65a7a"];
+  var STORE_KEY = "qna36.v2";
+  var SIGNATURE = STAGES.map(function (s) { return s.length; }).join(",");
 
-  var $ = function (id) { return document.getElementById(id); };
-  var el = {
-    stages: $("stages"), card: $("card"), tag: $("tag"), question: $("question"),
-    banner: $("banner"), draw: $("draw"), meta: $("meta"),
-    histBox: $("histBox"), histCount: $("histCount"), history: $("history"), reset: $("reset")
-  };
+  var qEl = document.getElementById("question");
+  var btn = document.getElementById("draw");
 
-  /* ---------- random ---------- */
   function randInt(n) {
     if (window.crypto && crypto.getRandomValues) {
       var limit = Math.floor(0x100000000 / n) * n, buf = new Uint32Array(1);
@@ -277,160 +183,56 @@
     }
     return Math.floor(Math.random() * n);
   }
-  function shuffle(arr) {
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = randInt(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = randInt(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
     }
-    return arr;
+    return a;
   }
 
-  /* ---------- state ----------
-     queue: 依階段順序排好，每個階段內部洗牌，所以一定會先用完第一階段才進第二階段。
-     cursor: 已抽出的題數。 */
-  var state;
-
+  /* queue 依階段順序排好、每階段內部洗牌：一定先用完第一階段才會進第二階段，以此類推。 */
   function newState() {
     var queue = [];
-    STAGES.forEach(function (stage, s) {
-      var idx = stage.questions.map(function (_, i) { return i; });
-      shuffle(idx).forEach(function (q) { queue.push([s, q]); });
+    STAGES.forEach(function (qs, s) {
+      shuffle(qs.map(function (_, i) { return i; })).forEach(function (q) { queue.push([s, q]); });
     });
     return { sig: SIGNATURE, queue: queue, cursor: 0 };
   }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (s && s.sig === SIGNATURE && Array.isArray(s.queue) && typeof s.cursor === "number" &&
-          s.cursor >= 0 && s.cursor <= s.queue.length) return s;
+      if (s && s.sig === SIGNATURE && Array.isArray(s.queue) && s.cursor >= 0 && s.cursor <= s.queue.length) return s;
     } catch (e) {}
     return newState();
   }
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 
-  /* ---------- render ---------- */
-  function stageProgress() {
-    return STAGES.map(function (stage, s) {
-      var drawn = 0;
-      for (var i = 0; i < state.cursor; i++) if (state.queue[i][0] === s) drawn++;
-      return { drawn: drawn, total: stage.questions.length };
-    });
-  }
+  var state = load();
 
-  function renderStages(currentStage) {
-    var prog = stageProgress();
-    el.stages.innerHTML = "";
-    prog.forEach(function (p, s) {
-      var d = document.createElement("div");
-      d.className = "stage-pill" + (s === currentStage ? " active" : "") + (p.drawn === p.total ? " done" : "");
-      d.setAttribute("data-s", s + 1);
-      d.innerHTML = "<b>" + STAGES[s].name + "</b>" +
-        "<div class='bar'><i style='width:" + (p.drawn / p.total * 100) + "%'></i></div>" +
-        "<div style='margin-top:5px'>" + p.drawn + " / " + p.total + "</div>";
-      el.stages.appendChild(d);
-    });
-  }
-
-  function renderHistory() {
-    el.history.innerHTML = "";
-    el.histCount.textContent = state.cursor;
-    if (!state.cursor) {
-      var li = document.createElement("li");
-      li.className = "empty";
-      li.textContent = "還沒有抽過題目。";
-      el.history.appendChild(li);
-      return;
-    }
-    for (var i = state.cursor - 1; i >= 0; i--) {
-      var s = state.queue[i][0], q = state.queue[i][1];
-      var li2 = document.createElement("li");
-      var dot = document.createElement("span");
-      dot.className = "dot"; dot.style.background = COLORS[s];
-      var txt = document.createElement("span");
-      var small = document.createElement("small");
-      small.textContent = STAGES[s].name + "　";
-      txt.appendChild(small);
-      txt.appendChild(document.createTextNode(STAGES[s].questions[q]));
-      li2.appendChild(dot); li2.appendChild(txt);
-      el.history.appendChild(li2);
-    }
-  }
-
-  function render(animate, bannerText) {
-    var total = state.queue.length;
-    var finished = state.cursor >= total;
-    var current = state.cursor > 0 ? state.queue[state.cursor - 1] : null;
-    var stageIdx = current ? current[0] : 0;
-    document.body.setAttribute("data-stage", stageIdx + 1);
-
-    if (current) {
-      el.tag.hidden = false;
-      el.tag.textContent = STAGES[stageIdx].name + " · 第 " + (stageProgress()[stageIdx].drawn) + " 題";
-      el.question.className = "question";
-      el.question.textContent = STAGES[stageIdx].questions[current[1]];
+  function render(animate) {
+    var cur = state.cursor > 0 ? state.queue[state.cursor - 1] : null;
+    document.body.setAttribute("data-stage", cur ? cur[0] + 1 : 1);
+    if (cur) {
+      qEl.className = "question";
+      qEl.removeAttribute("aria-hidden");
+      qEl.textContent = STAGES[cur[0]][cur[1]];
+      if (animate) { void qEl.offsetWidth; qEl.classList.add("in"); }
     } else {
-      el.tag.hidden = true;
-      el.question.className = "question placeholder";
-      el.question.innerHTML = "準備好了嗎？<br>按下按鈕，抽出第一道題目。<br>每道題都請雙方輪流回答。";
+      qEl.className = "question idle";
+      qEl.setAttribute("aria-hidden", "true");
+      qEl.textContent = "？";
     }
-
-    if (animate) {
-      el.card.classList.remove("pop");
-      void el.card.offsetWidth;
-      el.card.classList.add("pop");
-    }
-
-    if (bannerText) {
-      el.banner.textContent = bannerText;
-      el.banner.classList.add("show");
-    } else {
-      el.banner.classList.remove("show");
-    }
-
-    if (finished) {
-      el.draw.textContent = "全部題目都抽完了 · 再玩一輪";
-      el.draw.classList.add("finished");
-      el.meta.textContent = "謝謝你們願意認真地認識彼此。";
-    } else {
-      el.draw.textContent = state.cursor === 0 ? "抽第一題" : "再抽一題";
-      el.draw.classList.remove("finished");
-      var next = state.queue[state.cursor][0];
-      var left = stageProgress()[next];
-      el.meta.textContent = "還剩 " + (total - state.cursor) + " 題　·　" + STAGES[next].name + "剩 " + (left.total - left.drawn) + " 題";
-    }
-
-    renderStages(stageIdx);
-    renderHistory();
+    btn.textContent = state.cursor === 0 ? "開始拷問"
+                    : state.cursor >= state.queue.length ? "再來一輪" : "下一題";
   }
 
-  /* ---------- actions ---------- */
-  function draw() {
-    if (state.cursor >= state.queue.length) {
-      state = newState(); save(); render(false);
-      return;
-    }
-    var prevStage = state.cursor > 0 ? state.queue[state.cursor - 1][0] : -1;
+  btn.addEventListener("click", function () {
+    if (state.cursor >= state.queue.length) { state = newState(); }
     state.cursor++;
     save();
-    var stage = state.queue[state.cursor - 1][0];
-    var banner = null;
-    if (stage !== prevStage && prevStage !== -1) {
-      banner = "✨ 進入" + STAGES[stage].name + "：題目會越來越深入，請放慢步調，慢慢來。";
-    }
-    render(true, banner);
-    if (window.navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
-  }
+    render(true);
+  });
 
-  function reset() {
-    if (state.cursor > 0 && !window.confirm("確定要重新開始嗎？目前的進度會被清除。")) return;
-    state = newState(); save(); render(false);
-  }
-
-  el.draw.addEventListener("click", draw);
-  el.reset.addEventListener("click", reset);
-
-  state = load();
   save();
   render(false);
 })();
